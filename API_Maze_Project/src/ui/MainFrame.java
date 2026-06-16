@@ -11,15 +11,13 @@ public class MainFrame extends JFrame {
     private ConfigPanel configPanel;
     private JButton checkSolutionButton;
     private MazeModel activeMazeModel;
+    private Thread animationThread;
 
     public MainFrame() {
         setTitle("Maze Game");
-        setSize(100, 200);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setVisible(true);
-        
         setLayout(new BorderLayout());
+        setSize(800, 600);
 
         configPanel = new ConfigPanel();
         add(configPanel, BorderLayout.NORTH);
@@ -43,9 +41,11 @@ public class MainFrame extends JFrame {
             if (solutionPath == null) {
                 JOptionPane.showMessageDialog(this, "No solution found!", "תוצאה", JOptionPane.WARNING_MESSAGE);
                 return;
+            } else {
+                JOptionPane.showMessageDialog(this, "Solution found! Animating...", "תוצאה", JOptionPane.INFORMATION_MESSAGE);
             }
 
-            new Thread(() -> {
+            animationThread = new Thread(() -> {
                 SwingUtilities.invokeLater(() -> {
                     checkSolutionButton.setEnabled(false);
                 });
@@ -53,26 +53,44 @@ public class MainFrame extends JFrame {
                 int delay = activeMazeModel.getAnimationDelayMs();
 
                 for (Point p : solutionPath) {
-                    activeMazeModel.addToSolution(p); 
-                    mazePanel.repaint(); 
+                    if (Thread.currentThread().isInterrupted()) return;
+                    SwingUtilities.invokeLater(() -> {
+                        activeMazeModel.addToSolution(p);
+                        mazePanel.repaint();
+                    });
 
                     try {
                         Thread.sleep(delay); 
                     } catch (InterruptedException ie) {
-                        ie.printStackTrace();
+                        return;
                     }
                 }
 
                 SwingUtilities.invokeLater(() -> {
                     checkSolutionButton.setEnabled(true);
                 });
-            }).start();
+            });
+            animationThread.start();
         }); 
     } 
 
+    public void resetAnimation() {
+        if (animationThread != null && animationThread.isAlive()) {
+            animationThread.interrupt();
+        }
+        if (activeMazeModel != null) {
+            activeMazeModel.clearSolution();
+        }
+        mazePanel.repaint();
+        checkSolutionButton.setEnabled(false);
+    }
+
     public void displayMaze(MazeModel mazeModel) {
+        resetAnimation();
         this.activeMazeModel = mazeModel;
         mazePanel.setMazeModel(mazeModel);
         checkSolutionButton.setEnabled(true);
+        pack();
+        setLocationRelativeTo(null);
     }
 } 

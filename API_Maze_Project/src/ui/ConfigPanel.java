@@ -48,7 +48,11 @@ public class ConfigPanel extends JPanel {
         add(buttonPanel);
 
         getMazeButton.addActionListener(e -> getMazeImage(widthField, heightField, refreshButton, getMazeButton));
-        refreshButton.addActionListener(e -> loadConfig());
+        refreshButton.addActionListener(e -> {
+            MainFrame mainFrame = (MainFrame) SwingUtilities.getWindowAncestor(this);
+            if (mainFrame != null) mainFrame.resetAnimation();
+            loadConfig();
+        });
 
         loadConfig();
     }

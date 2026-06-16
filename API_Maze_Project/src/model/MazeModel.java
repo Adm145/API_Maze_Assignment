@@ -17,17 +17,15 @@ public class MazeModel {
     public MazeModel(int width, int height) {
         this.width = width;
         this.height = height;
-        this.grid = new boolean[height][width]; // height שורות, width עמודות
+        this.grid = new boolean[height][width];
     }
 
     public void decodeImage(BufferedImage image) {
        if (image == null) return;
 
-    // הגנה אקדמית: מוודאים שגודל המטריצה תואם בדיוק לפיקסלים של התמונה שהתקבלה
     int imgWidth = image.getWidth();
     int imgHeight = image.getHeight();
     
-    // עדכון המידות למקרה שהשרת החזיר תמונה במידות מעט שונות
     this.width = imgWidth;
     this.height = imgHeight;
     this.grid = new boolean[imgHeight][imgWidth];
@@ -36,16 +34,14 @@ public class MazeModel {
         for (int x = 0; x < imgWidth; x++) {
             int rgb = image.getRGB(x, y);
             
-            // בדיקה סיבית (Bitwise): מבודדים את ערוצי ה-RGB (אדום, ירוק, כחול) ומתעלמים מה-Alpha
             int red = (rgb >> 16) & 0xFF;
             int green = (rgb >> 8) & 0xFF;
             int blue = rgb & 0xFF;
 
-            // אם הפיקסל הוא לבן (או קרוב מאוד ללבן מושלם) - זהו נתיב הליכה
             if (red > 240 && green > 240 && blue > 240) {
-                grid[y][x] = true;  // שביל חופשי (לבן)
+                grid[y][x] = true;  
             } else {
-                grid[y][x] = false; // קיר (כל צבע אחר שהשרת הגדיר)
+                grid[y][x] = false; 
             }
         }
     }
